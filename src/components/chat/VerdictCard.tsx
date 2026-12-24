@@ -50,6 +50,11 @@ export function VerdictCard({ result, t, language }: Props) {
         </div>
       </div>
       <div className="space-y-4 px-4 py-4">
+        {result.aiUnavailable && (
+          <p className="rounded-xl bg-amber-100 px-3 py-2 text-amber-950">
+            {t.aiUnavailable}
+          </p>
+        )}
         <section>
           <h2 className="font-bold">{t.whatToDo}</h2>
           <ol className="mt-1 list-decimal space-y-1 pl-6 marker:font-bold">

@@ -10,7 +10,11 @@ export async function checkWithAi(text: string): Promise<CheckResult> {
   if (text.trim().split(/\s+/).length < MIN_WORDS_FOR_AI) return ruleResult;
 
   const opinion = await askGemini(text);
-  return opinion ? combine(ruleResult, opinion) : ruleResult;
+  if (opinion) return combine(ruleResult, opinion);
+  // The rules miss many new scams, so "no signs" without AI must say so.
+  return ruleResult.kind === "verdict" && ruleResult.verdict === "no_signs"
+    ? { ...ruleResult, aiUnavailable: true }
+    : ruleResult;
 }
 
 /**

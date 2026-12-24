@@ -73,6 +73,20 @@ test("the rules still answer when AI fails", async () => {
   expect(fetchMock).toHaveBeenCalledTimes(failures.length);
 });
 
+test("a clean result says when AI couldn't check it", async () => {
+  fetchMock.mockResolvedValueOnce(new Response("", { status: 429 }));
+  expect(await checkWithAi(ordinary)).toMatchObject({ verdict: "no_signs", aiUnavailable: true });
+  fetchMock.mockResolvedValueOnce(reply({ risk: "none", explanation }));
+  expect(await checkWithAi(ordinary)).not.toHaveProperty("aiUnavailable");
+});
+
+test("tries once more when Google is busy", async () => {
+  fetchMock.mockResolvedValueOnce(new Response("", { status: 503 }));
+  fetchMock.mockResolvedValueOnce(reply({ risk: "scam", explanation }));
+  expect(await checkWithAi(ordinary)).toMatchObject({ verdict: "suspicious" });
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+});
+
 test("text with a number, link or missing language is not shown", async () => {
   for (const bad of [
     { ...explanation, en: "Call the bank on 98765 43210." },

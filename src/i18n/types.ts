@@ -21,6 +21,7 @@ export type Messages = {
   whatToDo: string;
   why: string;
   aiNote: string;
+  aiUnavailable: string;
   privacy: string;
   verdicts: Record<Verdict, string>;
   scamTypes: Record<ScamType, string>;

@@ -4,7 +4,8 @@ import { maskPrivateDetails } from "./maskPrivateDetails";
 
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions";
 const MODEL = "gemini-3.5-flash-lite";
-const TIMEOUT_MS = 8000;
+const TIMEOUT_MS = 8000; // For both attempts together.
+const RETRY_DELAY_MS = 700;
 const MAX_EXPLANATION_LENGTH = 400;
 
 export type AiRisk = "none" | "suspicious" | "scam";
@@ -47,7 +48,7 @@ export async function askGemini(message: string): Promise<AiOpinion | null> {
   if (!apiKey) return null;
 
   try {
-    const response = await fetch(ENDPOINT, {
+    const request: RequestInit = {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -67,7 +68,13 @@ export async function askGemini(message: string): Promise<AiOpinion | null> {
         },
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
+    };
+    let response = await fetch(ENDPOINT, request);
+    if (response.status >= 500) {
+      // Google is briefly busy. A 429 means our limit is used up, so no retry.
+      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+      response = await fetch(ENDPOINT, request);
+    }
     if (!response.ok) {
       // Status only: never log the message or the key.
       console.warn(`Gemini unavailable (HTTP ${response.status}); using rules only.`);

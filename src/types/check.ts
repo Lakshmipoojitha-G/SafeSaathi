@@ -69,6 +69,8 @@ export type CheckResult =
       actions: ActionId[];
       /** Written by AI; missing when AI was unavailable or not needed. */
       explanation?: LocalizedText;
+      /** Set when only the rules looked at a message they found nothing wrong with. */
+      aiUnavailable?: true;
     }
   /** Too short, or in a script the rules can't read. */
   | { kind: "not_checked" };
