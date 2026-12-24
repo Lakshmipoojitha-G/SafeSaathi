@@ -68,7 +68,7 @@ export function ChatPanel({ t, banner }: Props) {
   return (
     <div className="flex min-h-0 flex-col overflow-hidden bg-white text-lg leading-relaxed text-slate-900 lg:rounded-3xl lg:border lg:border-teal-950/15">
       <p className="bg-amber-100 px-4 py-2 text-base text-amber-950 lg:px-6">
-        {t.demoNotice}
+        {t.notice}
       </p>
 
       <main

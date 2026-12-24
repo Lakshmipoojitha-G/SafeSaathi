@@ -1,48 +1,79 @@
-import { messages } from "@/i18n";
-import type { SampleId } from "@/i18n/types";
-import type { CheckResult } from "@/types/check";
+import type { ActionId, CheckResult } from "@/types/check";
+import { reasonOrder, rules } from "./rules";
+import { findSignals, type Signals } from "./signals";
+
+const MAX_REASONS = 3;
+const MIN_WORDS = 3;
+
+/** Finds the signs in a message, then lets the strongest matching rule decide. */
+export function checkMessage(text: string): CheckResult {
+  const signals = findSignals(text);
+
+  const matches = rules.flatMap((rule) => {
+    const verdict = rule.judge(signals);
+    return verdict ? [{ rule, verdict }] : [];
+  });
+  const strongest = matches.find((match) => match.verdict === "scam") ?? matches[0];
+
+  if (!strongest) {
+    if (!canRead(text, signals)) return { kind: "not_checked" };
+    return {
+      kind: "verdict",
+      verdict: "no_signs",
+      scamType: null,
+      reasons: ["no_known_signs"],
+      actions: ["never_share_otp", "call_family_if_unsure"],
+    };
+  }
+
+  const { rule } = strongest;
+  const verdict = isOnlyAdvice(signals) ? "suspicious" : strongest.verdict;
+  const reasons = reasonOrder
+    .filter((reason) => reason.when(signals))
+    .map((reason) => reason.id)
+    .slice(0, MAX_REASONS);
+
+  return {
+    kind: "verdict",
+    verdict,
+    scamType: rule.scamType,
+    // "Claims to be police" and similar always give at least one reason.
+    reasons: reasons.length > 0 ? reasons : ["pressure_and_fear"],
+    actions: chooseActions(rule.actions, signals),
+  };
+}
+
+/** Scam-awareness posts describe scams without asking for anything. */
+function isOnlyAdvice(s: Signals) {
+  return (
+    s.has("safety_advice") &&
+    !s.has("unknown_link") &&
+    !s.has("secret_request") &&
+    !s.has("money_request") &&
+    !s.has("personal_number") &&
+    !s.has("remote_app")
+  );
+}
+
+/** Only mentions links, apps and payment requests when the message has one. */
+function chooseActions(actions: ActionId[], s: Signals): ActionId[] {
+  const relevant = actions.filter((action) => {
+    if (action === "do_not_open_link") return s.has("unknown_link");
+    if (action === "check_balance") return s.has("mistaken_payment");
+    if (action === "decline_request") return s.has("receive_with_pin") || s.has("payment_request");
+    return true;
+  });
+  return s.has("remote_app") ? ["do_not_install", ...relevant] : relevant;
+}
 
 /**
- * PLACEHOLDER: only the example messages get a verdict.
- * Anything else is reported as not checked, so nobody mistakes demo output
- * for real advice. Step 2 replaces this with the scam rules.
+ * The rules only know English, Telugu and Hindi. Saying "no scam signs" about a
+ * Tamil message we couldn't read would be dangerous, so we admit it instead.
  */
-const sampleResults: Record<SampleId, CheckResult> = {
-  police: {
-    kind: "verdict",
-    verdict: "scam",
-    isSample: true,
-    reasons: [
-      "digital_arrest_not_real",
-      "police_never_ask_money",
-      "pressure_and_fear",
-    ],
-    actions: ["hang_up", "do_not_pay_or_share", "call_family_now"],
-  },
-  parcel: {
-    kind: "verdict",
-    verdict: "suspicious",
-    isSample: true,
-    reasons: ["unknown_link", "sender_unclear"],
-    actions: ["do_not_open_link", "check_order_with_family"],
-  },
-  family: {
-    kind: "verdict",
-    verdict: "no_signs",
-    isSample: true,
-    reasons: ["nothing_risky_asked"],
-    actions: ["never_share_otp", "call_family_if_unsure"],
-  },
-};
-
-const resultsByText = new Map(
-  Object.values(messages).flatMap(({ samples }) =>
-    (Object.keys(samples) as SampleId[]).map(
-      (id) => [samples[id].text, sampleResults[id]] as const,
-    ),
-  ),
-);
-
-export async function checkMessage(text: string): Promise<CheckResult> {
-  return resultsByText.get(text.trim()) ?? { kind: "not_checked" };
+function canRead(text: string, signals: Signals) {
+  const letters = text.match(/\p{L}/gu) ?? [];
+  const known = letters.filter((letter) =>
+    /[\p{Script=Latin}\p{Script=Telugu}\p{Script=Devanagari}]/u.test(letter),
+  );
+  return signals.wordCount >= MIN_WORDS && known.length >= letters.length * 0.8;
 }

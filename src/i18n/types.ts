@@ -1,4 +1,4 @@
-import type { ActionId, ReasonId, Verdict } from "@/types/check";
+import type { ActionId, ReasonId, ScamType, Verdict } from "@/types/check";
 
 export type SampleId = "police" | "parcel" | "family";
 
@@ -8,7 +8,7 @@ export type Messages = {
   intro: string;
   steps: [string, string, string];
   languageLabel: string;
-  demoNotice: string;
+  notice: string;
   greeting: string;
   trySample: string;
   inputLabel: string;
@@ -20,8 +20,8 @@ export type Messages = {
   helpline: string;
   whatToDo: string;
   why: string;
-  sampleTag: string;
   verdicts: Record<Verdict, string>;
+  scamTypes: Record<ScamType, string>;
   reasons: Record<ReasonId, string>;
   actions: Record<ActionId, string>;
   samples: Record<SampleId, { label: string; text: string }>;

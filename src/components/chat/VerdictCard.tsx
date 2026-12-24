@@ -38,14 +38,14 @@ export function VerdictCard({ result, t }: Props) {
     >
       <div className={`flex items-center gap-3 px-4 py-3 ${header}`}>
         <Icon aria-hidden className="verdict-icon size-9 shrink-0" />
-        <p className="font-display text-2xl leading-tight font-bold">
-          {t.verdicts[result.verdict]}
-        </p>
-        {result.isSample && (
-          <span className="ml-auto shrink-0 rounded-full border border-current px-2 text-sm">
-            {t.sampleTag}
-          </span>
-        )}
+        <div>
+          <p className="font-display text-2xl leading-tight font-bold">
+            {t.verdicts[result.verdict]}
+          </p>
+          {result.scamType && (
+            <p className="text-base">{t.scamTypes[result.scamType]}</p>
+          )}
+        </div>
       </div>
       <div className="space-y-4 px-4 py-4">
         <section>

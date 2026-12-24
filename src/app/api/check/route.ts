@@ -21,5 +21,5 @@ export async function POST(request: Request) {
     return Response.json({ error: "text_too_long" }, { status: 413 });
   }
 
-  return Response.json(await checkMessage(text));
+  return Response.json(checkMessage(text));
 }
