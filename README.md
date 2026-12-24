@@ -1,6 +1,6 @@
 # SafeSaathi
 
-A Telugu scam message checker for parents. Paste a suspicious message and get a plain answer: scam, suspicious, or no scam signs found, with the reasons and what to do next.
+A scam message checker for parents, in English, Telugu and Hindi. Paste a suspicious message and get a plain answer: scam, suspicious, or no scam signs found, with the reasons and what to do next.
 
 **Status: step 1 of 6.** The chat screen works, but only the example messages get a (sample) verdict. Do not rely on it for real messages yet.
 
@@ -17,11 +17,12 @@ Open the address shown in the terminal.
 
 | Folder | Purpose |
 |---|---|
+| `src/components/home` | Page layout, language switch and illustration |
 | `src/components/chat` | Chat screen |
 | `src/services` | Calls from the screen to the API |
 | `src/app/api/check` | API that receives a message |
 | `src/lib/checker` | Decides the verdict |
-| `src/content` | Telugu text and example messages |
+| `src/i18n` | All wording and example messages, one file per language |
 
 ## Roadmap
 

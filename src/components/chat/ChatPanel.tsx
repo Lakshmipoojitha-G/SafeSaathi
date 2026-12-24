@@ -1,0 +1,172 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { House, Package, Phone, SendHorizontal, Siren } from "lucide-react";
+import type { Messages, SampleId } from "@/i18n/types";
+import { requestCheck } from "@/services/checkApi";
+import { MAX_MESSAGE_LENGTH, type CheckResult } from "@/types/check";
+import { VerdictCard } from "./VerdictCard";
+
+type NewMessage =
+  | { from: "user"; text: string }
+  | { from: "bot"; result: CheckResult }
+  | { from: "error" };
+
+type ChatMessage = NewMessage & { id: number };
+
+const sampleButtons: { id: SampleId; Icon: typeof House }[] = [
+  { id: "police", Icon: Siren },
+  { id: "parcel", Icon: Package },
+  { id: "family", Icon: House },
+];
+
+type Props = { t: Messages; banner: ReactNode };
+
+export function ChatPanel({ t, banner }: Props) {
+  const [chat, setChat] = useState<ChatMessage[]>([]);
+  const [draft, setDraft] = useState("");
+  const [isChecking, setIsChecking] = useState(false);
+  const logRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // Show the top of the newest message, so a long reply never hides its verdict.
+    logRef.current?.lastElementChild?.scrollIntoView({ block: "start" });
+  }, [chat, isChecking]);
+
+  function addMessage(message: NewMessage) {
+    setChat((current) => [...current, { ...message, id: current.length }]);
+  }
+
+  async function send(rawText: string) {
+    const text = rawText.trim();
+    if (!text || isChecking) return;
+
+    addMessage({ from: "user", text });
+    setIsChecking(true);
+    try {
+      addMessage({ from: "bot", result: await requestCheck(text) });
+    } catch {
+      addMessage({ from: "error" });
+      // Give the text back so it can be sent again without retyping.
+      setDraft((current) => current || text);
+    } finally {
+      setIsChecking(false);
+    }
+  }
+
+  function sendDraft() {
+    if (!draft.trim() || isChecking) return;
+    setDraft("");
+    void send(draft);
+  }
+
+  return (
+    <div className="flex min-h-0 flex-col overflow-hidden bg-white text-lg leading-relaxed text-slate-900 lg:rounded-3xl lg:border lg:border-teal-950/15">
+      <p className="bg-amber-100 px-4 py-2 text-base text-amber-950 lg:px-6">
+        {t.demoNotice}
+      </p>
+
+      <main className="flex-1 space-y-4 overflow-y-auto px-4 py-4 lg:px-6">
+        {banner}
+        <BotBubble>{t.greeting}</BotBubble>
+
+        <div>
+          <p className="text-base text-slate-700">{t.trySample}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {sampleButtons.map(({ id, Icon }) => (
+              <button
+                key={id}
+                type="button"
+                disabled={isChecking}
+                onClick={() => void send(t.samples[id].text)}
+                className="flex min-h-12 cursor-pointer items-center gap-2 rounded-2xl border border-teal-800/40 px-4 text-base font-semibold text-teal-900 transition hover:border-teal-800 hover:bg-teal-50 active:scale-95 disabled:opacity-60"
+              >
+                <Icon aria-hidden className="size-5 text-teal-700" />
+                {t.samples[id].label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div
+          ref={logRef}
+          role="log"
+          aria-live="polite"
+          className="space-y-3 *:scroll-mt-6"
+        >
+          {chat.map((message) => (
+            <MessageRow key={message.id} message={message} t={t} />
+          ))}
+          {isChecking && (
+            <BotBubble>
+              {t.checking}
+              <span aria-hidden className="ml-2 inline-flex gap-1">
+                <span className="typing-dot" />
+                <span className="typing-dot [animation-delay:.15s]" />
+                <span className="typing-dot [animation-delay:.3s]" />
+              </span>
+            </BotBubble>
+          )}
+        </div>
+      </main>
+
+      <footer className="border-t border-teal-950/10 px-4 pt-3 pb-3 lg:px-6 lg:pb-5">
+        <form
+          className="flex items-end gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            sendDraft();
+          }}
+        >
+          <textarea
+            aria-label={t.inputLabel}
+            placeholder={t.inputPlaceholder}
+            rows={2}
+            maxLength={MAX_MESSAGE_LENGTH}
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            className="min-w-0 flex-1 resize-none rounded-2xl border border-slate-400 bg-white px-4 py-2 placeholder:text-slate-500"
+          />
+          <button
+            type="submit"
+            disabled={isChecking || !draft.trim()}
+            className="flex min-h-12 cursor-pointer items-center gap-2 rounded-2xl bg-teal-900 px-5 font-bold text-white transition hover:bg-teal-800 active:scale-95 disabled:cursor-default disabled:bg-slate-200 disabled:text-slate-600"
+          >
+            {t.send}
+            <SendHorizontal aria-hidden className="size-5" />
+          </button>
+        </form>
+        <a
+          href="tel:1930"
+          className="mx-auto mt-2 flex min-h-11 w-fit items-center gap-2 text-base font-bold text-red-800 underline underline-offset-4"
+        >
+          <Phone aria-hidden className="size-5" />
+          {t.helpline}
+        </a>
+      </footer>
+    </div>
+  );
+}
+
+function MessageRow({ message, t }: { message: ChatMessage; t: Messages }) {
+  if (message.from === "user") {
+    return (
+      <div className="message-in ml-auto w-fit max-w-[85%] rounded-2xl rounded-tr-sm bg-teal-900 px-4 py-2 wrap-anywhere whitespace-pre-wrap text-white">
+        {message.text}
+      </div>
+    );
+  }
+  if (message.from === "error") return <BotBubble>{t.error}</BotBubble>;
+  if (message.result.kind === "not_checked") {
+    return <BotBubble>{t.notChecked}</BotBubble>;
+  }
+  return <VerdictCard result={message.result} t={t} />;
+}
+
+function BotBubble({ children }: { children: ReactNode }) {
+  return (
+    <div className="message-in w-fit max-w-[85%] rounded-2xl rounded-tl-sm bg-teal-50 px-4 py-2">
+      {children}
+    </div>
+  );
+}
