@@ -1,33 +1,18 @@
 "use client";
 
-import { useEffect } from "react";
-import { ShieldCheck } from "lucide-react";
 import { ChatPanel } from "@/components/chat/ChatPanel";
 import { messages } from "@/i18n";
 import { useLanguage } from "@/i18n/useLanguage";
-import { LanguageSwitch } from "./LanguageSwitch";
+import { AppHeader } from "./AppHeader";
 import { ScanIllustration } from "./ScanIllustration";
 
 export function HomeScreen() {
   const language = useLanguage();
   const t = messages[language];
 
-  useEffect(() => {
-    // Lets screen readers pronounce the page in the right language.
-    document.documentElement.lang = language;
-  }, [language]);
-
   return (
     <div className="mx-auto flex h-dvh max-w-7xl flex-col lg:px-8 lg:pb-8">
-      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 lg:px-0 lg:py-5">
-        <div className="flex items-center gap-2 text-teal-950">
-          <ShieldCheck aria-hidden className="size-8 text-teal-800" />
-          <span className="font-display text-2xl font-bold">SafeSaathi</span>
-        </div>
-        <div className="w-full sm:w-auto">
-          <LanguageSwitch />
-        </div>
-      </header>
+      <AppHeader t={t} language={language} />
 
       <div className="grid min-h-0 flex-1 lg:grid-cols-[5fr_6fr] lg:gap-6">
         <aside className="hidden flex-col justify-center gap-6 overflow-y-auto rounded-3xl bg-teal-900 p-10 text-white lg:flex">

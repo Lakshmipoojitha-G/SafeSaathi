@@ -71,6 +71,8 @@ export type CheckResult =
       explanation?: LocalizedText;
       /** Set when only the rules looked at a message they found nothing wrong with. */
       aiUnavailable?: true;
+      /** Set only when this device shares alerts with family. */
+      familyAlert?: "sent" | "failed";
     }
   /** Too short, or in a script the rules can't read. */
   | { kind: "not_checked" };

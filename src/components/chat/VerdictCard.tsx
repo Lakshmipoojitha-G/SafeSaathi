@@ -1,4 +1,4 @@
-import { OctagonX, SearchCheck, Sparkles, TriangleAlert } from "lucide-react";
+import { OctagonX, SearchCheck, Sparkles, TriangleAlert, Users } from "lucide-react";
 import type { Language } from "@/i18n";
 import type { Messages } from "@/i18n/types";
 import type { CheckResult, Verdict } from "@/types/check";
@@ -50,6 +50,18 @@ export function VerdictCard({ result, t, language }: Props) {
         </div>
       </div>
       <div className="space-y-4 px-4 py-4">
+        {result.familyAlert && (
+          <p
+            className={`flex items-start gap-2 rounded-xl px-3 py-2 ${
+              result.familyAlert === "sent"
+                ? "bg-teal-50 text-teal-950"
+                : "bg-amber-100 text-amber-950"
+            }`}
+          >
+            <Users aria-hidden className="mt-1 size-5 shrink-0" />
+            {t.familyAlert[result.familyAlert]}
+          </p>
+        )}
         {result.aiUnavailable && (
           <p className="rounded-xl bg-amber-100 px-3 py-2 text-amber-950">
             {t.aiUnavailable}

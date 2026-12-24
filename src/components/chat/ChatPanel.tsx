@@ -53,14 +53,14 @@ export function ChatPanel({ t, language, banner }: Props) {
     setChat((current) => [...current, { ...message, id: current.length }]);
   }
 
-  async function send(rawText: string) {
+  async function send(rawText: string, isSample = false) {
     const text = rawText.trim();
     if (!text || isChecking) return;
 
     addMessage({ from: "user", text });
     setIsChecking(true);
     try {
-      addMessage({ from: "bot", result: await requestCheck(text) });
+      addMessage({ from: "bot", result: await requestCheck(text, isSample) });
     } catch {
       addMessage({ from: "error" });
       // Give the text back so it can be sent again without retyping.
@@ -101,7 +101,7 @@ export function ChatPanel({ t, language, banner }: Props) {
                 key={id}
                 type="button"
                 disabled={isChecking}
-                onClick={() => void send(t.samples[id].text)}
+                onClick={() => void send(t.samples[id].text, true)}
                 className="flex min-h-12 cursor-pointer items-center gap-2 rounded-2xl border border-teal-800/40 px-4 text-base font-semibold text-teal-900 transition hover:border-teal-800 hover:bg-teal-50 active:scale-95 disabled:opacity-60"
               >
                 <Icon aria-hidden className="size-5 text-teal-700" />

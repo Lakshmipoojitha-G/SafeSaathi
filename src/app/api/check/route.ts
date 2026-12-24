@@ -1,4 +1,5 @@
 import { checkWithAi } from "@/lib/checker/checkWithAi";
+import { recordAlert } from "@/lib/family/recordAlert";
 import { MAX_MESSAGE_LENGTH } from "@/types/check";
 
 export async function POST(request: Request) {
@@ -21,5 +22,8 @@ export async function POST(request: Request) {
     return Response.json({ error: "text_too_long" }, { status: 413 });
   }
 
-  return Response.json(await checkWithAi(text));
+  const result = await checkWithAi(text);
+  // Trying one of our examples shouldn't worry the family.
+  const isSample = "isSample" in (body as object) && (body as { isSample: unknown }).isSample === true;
+  return Response.json(isSample ? result : await recordAlert(result));
 }
