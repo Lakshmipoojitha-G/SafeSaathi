@@ -2,7 +2,7 @@
 
 A scam message checker for parents, in English, Telugu and Hindi. Paste a suspicious message and get a plain answer: scam, suspicious, or no scam signs found, with the reasons and what to do next.
 
-**Status: step 2 of 6.** Messages are checked by hand-written rules. They can miss scams or flag honest messages, so treat a result as advice, not proof.
+**Status: step 3 of 6.** Messages are checked by hand-written rules, with an optional second look by AI. Both can miss scams or flag honest messages, so treat a result as advice, not proof.
 
 ## Run it
 
@@ -11,7 +11,9 @@ npm install
 npm run dev
 ```
 
-Run the rule tests with `npm test`.
+To turn on AI, copy `.env.example` to `.env.local`, add a free key from [Google AI Studio](https://aistudio.google.com/apikey) and restart. Without a key, the rules work on their own.
+
+Run the tests with `npm test`.
 
 Open the address shown in the terminal.
 
@@ -32,14 +34,15 @@ Open the address shown in the terminal.
 2. `signals.ts` finds signs such as "asks for an OTP" or "threatens arrest".
 3. `rules.ts` decides which combinations mean scam or suspicious.
 4. `checkMessage.ts` picks the strongest result.
+5. `checkWithAi.ts` asks Gemini for a second look. It can raise a warning by one level but never lower one.
 
-To improve a rule, first add a made-up example to `testMessages.ts`, then change the rule until `npm test` passes. Messages are not stored.
+To improve a rule, first add a made-up example to `testMessages.ts`, then change the rule until `npm test` passes. SafeSaathi does not store messages. Before one goes to Gemini, `maskPrivateDetails.ts` hides numbers, IDs and link details. Names are not hidden, and Google may use free-plan data to improve its products.
 
 ## Roadmap
 
 1. Chat screen with sample replies
 2. Scam rules with tests
-3. AI-written explanations (AI never decides the verdict)
+3. AI explanations and second check (AI never lowers a warning)
 4. Screenshot reading
 5. Family alerts with the parent's consent
 6. Hosting and a WhatsApp trial

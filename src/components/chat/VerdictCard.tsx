@@ -1,4 +1,5 @@
-import { OctagonX, SearchCheck, TriangleAlert } from "lucide-react";
+import { OctagonX, SearchCheck, Sparkles, TriangleAlert } from "lucide-react";
+import type { Language } from "@/i18n";
 import type { Messages } from "@/i18n/types";
 import type { CheckResult, Verdict } from "@/types/check";
 
@@ -27,9 +28,10 @@ const styles: Record<
 type Props = {
   result: Extract<CheckResult, { kind: "verdict" }>;
   t: Messages;
+  language: Language;
 };
 
-export function VerdictCard({ result, t }: Props) {
+export function VerdictCard({ result, t, language }: Props) {
   const { Icon, header, border } = styles[result.verdict];
 
   return (
@@ -58,6 +60,15 @@ export function VerdictCard({ result, t }: Props) {
         </section>
         <section>
           <h2 className="font-bold">{t.why}</h2>
+          {result.explanation && (
+            <div className="mt-1 mb-3">
+              <p>{result.explanation[language]}</p>
+              <p className="flex items-center gap-1.5 text-base text-slate-600">
+                <Sparkles aria-hidden className="size-4 shrink-0" />
+                {t.aiNote}
+              </p>
+            </div>
+          )}
           <ul className="mt-1 list-disc space-y-1 pl-6">
             {result.reasons.map((id) => (
               <li key={id}>{t.reasons[id]}</li>

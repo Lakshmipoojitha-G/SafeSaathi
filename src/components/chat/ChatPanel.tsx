@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { House, Package, Phone, SendHorizontal, Siren } from "lucide-react";
+import type { Language } from "@/i18n";
 import type { Messages, SampleId } from "@/i18n/types";
 import { requestCheck } from "@/services/checkApi";
 import { MAX_MESSAGE_LENGTH, type CheckResult } from "@/types/check";
@@ -20,9 +21,9 @@ const sampleButtons: { id: SampleId; Icon: typeof House }[] = [
   { id: "family", Icon: House },
 ];
 
-type Props = { t: Messages; banner: ReactNode };
+type Props = { t: Messages; language: Language; banner: ReactNode };
 
-export function ChatPanel({ t, banner }: Props) {
+export function ChatPanel({ t, language, banner }: Props) {
   const [chat, setChat] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [isChecking, setIsChecking] = useState(false);
@@ -76,7 +77,10 @@ export function ChatPanel({ t, banner }: Props) {
         className="relative flex-1 space-y-4 overflow-y-auto px-4 py-4 lg:px-6"
       >
         {banner}
-        <BotBubble>{t.greeting}</BotBubble>
+        <BotBubble>
+          {t.greeting}
+          <span className="mt-2 block text-base text-slate-700">{t.privacy}</span>
+        </BotBubble>
 
         <div>
           <p className="text-base text-slate-700">{t.trySample}</p>
@@ -103,7 +107,12 @@ export function ChatPanel({ t, banner }: Props) {
           className="space-y-3"
         >
           {chat.map((message) => (
-            <MessageRow key={message.id} message={message} t={t} />
+            <MessageRow
+              key={message.id}
+              message={message}
+              t={t}
+              language={language}
+            />
           ))}
           {isChecking && (
             <BotBubble>
@@ -156,7 +165,9 @@ export function ChatPanel({ t, banner }: Props) {
   );
 }
 
-function MessageRow({ message, t }: { message: ChatMessage; t: Messages }) {
+type RowProps = { message: ChatMessage; t: Messages; language: Language };
+
+function MessageRow({ message, t, language }: RowProps) {
   if (message.from === "user") {
     return (
       <div className="message-in ml-auto w-fit max-w-[85%] rounded-2xl rounded-tr-sm bg-teal-900 px-4 py-2 wrap-anywhere whitespace-pre-wrap text-white">
@@ -168,7 +179,7 @@ function MessageRow({ message, t }: { message: ChatMessage; t: Messages }) {
   if (message.result.kind === "not_checked") {
     return <BotBubble>{t.notChecked}</BotBubble>;
   }
-  return <VerdictCard result={message.result} t={t} />;
+  return <VerdictCard result={message.result} t={t} language={language} />;
 }
 
 function BotBubble({ children }: { children: ReactNode }) {

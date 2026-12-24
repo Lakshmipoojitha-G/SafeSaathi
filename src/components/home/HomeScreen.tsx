@@ -52,6 +52,7 @@ export function HomeScreen() {
 
         <ChatPanel
           t={t}
+          language={language}
           banner={
             <div className="flex items-center gap-2 rounded-3xl bg-teal-900 py-3 pr-2 pl-5 text-white lg:hidden">
               <h1 className="font-display flex-1 text-xl leading-snug font-bold">

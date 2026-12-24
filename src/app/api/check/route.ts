@@ -1,4 +1,4 @@
-import { checkMessage } from "@/lib/checker/checkMessage";
+import { checkWithAi } from "@/lib/checker/checkWithAi";
 import { MAX_MESSAGE_LENGTH } from "@/types/check";
 
 export async function POST(request: Request) {
@@ -21,5 +21,5 @@ export async function POST(request: Request) {
     return Response.json({ error: "text_too_long" }, { status: 413 });
   }
 
-  return Response.json(checkMessage(text));
+  return Response.json(await checkWithAi(text));
 }

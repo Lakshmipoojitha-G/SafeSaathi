@@ -23,6 +23,8 @@ export const en: Messages = {
   helpline: "Lost money? Call 1930",
   whatToDo: "What to do now",
   why: "Why?",
+  aiNote: "Written by AI, so it may contain mistakes.",
+  privacy: "To help check a message, we may send it to Google's AI. We hide phone numbers, codes and account numbers first, but not names.",
   verdicts: {
     scam: "This is a scam",
     suspicious: "This looks suspicious",
@@ -58,6 +60,7 @@ export const en: Messages = {
     personal_number: "It asks you to contact a personal mobile number.",
     asks_money: "It asks you to send money.",
     pressure_and_fear: "It uses fear or hurry so you don't stop to think.",
+    ai_noticed: "Our AI helper noticed warning signs in this message.",
     no_known_signs: "It doesn't match the scam signs we know. New scams can still be missed.",
   },
   actions: {

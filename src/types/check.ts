@@ -1,3 +1,5 @@
+import type { Language } from "@/i18n";
+
 /** There is deliberately no "safe" verdict: we can only say we found no scam signs. */
 export type Verdict = "scam" | "suspicious" | "no_signs";
 
@@ -35,6 +37,7 @@ export type ReasonId =
   | "personal_number"
   | "asks_money"
   | "pressure_and_fear"
+  | "ai_noticed"
   | "no_known_signs";
 
 export type ActionId =
@@ -53,6 +56,9 @@ export type ActionId =
   | "never_share_otp"
   | "call_family_if_unsure";
 
+/** AI text comes in every language, so switching language needs no new request. */
+export type LocalizedText = Record<Language, string>;
+
 export type CheckResult =
   | {
       kind: "verdict";
@@ -61,6 +67,8 @@ export type CheckResult =
       scamType: ScamType | null;
       reasons: ReasonId[];
       actions: ActionId[];
+      /** Written by AI; missing when AI was unavailable or not needed. */
+      explanation?: LocalizedText;
     }
   /** Too short, or in a script the rules can't read. */
   | { kind: "not_checked" };

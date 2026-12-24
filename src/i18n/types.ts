@@ -20,6 +20,8 @@ export type Messages = {
   helpline: string;
   whatToDo: string;
   why: string;
+  aiNote: string;
+  privacy: string;
   verdicts: Record<Verdict, string>;
   scamTypes: Record<ScamType, string>;
   reasons: Record<ReasonId, string>;
