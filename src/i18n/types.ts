@@ -3,6 +3,8 @@ import type { FamilyLink, Relation } from "@/types/family";
 
 export type SampleId = "police" | "parcel" | "family";
 
+export type PrivacyTopic = "messages" | "screenshots" | "family" | "device" | "deleting";
+
 /** Every language must supply all of these; TypeScript reports any that are missing. */
 export type Messages = {
   languageLabel: string;
@@ -80,6 +82,12 @@ export type Messages = {
     error: string;
     remove: string;
   };
+  privacyPage: {
+    title: string;
+    intro: string;
+    openFamily: string;
+    topics: Record<PrivacyTopic, { title: string; points: string[] }>;
+  };
   familyAlert: { sent: string; failed: string };
   family: {
     title: string;
@@ -106,9 +114,17 @@ export type Messages = {
     emailNotAllowed: string;
     signOut: string;
     signedInAs: string;
-    parents: string;
-    noParents: string;
     addParent: string;
+    setup: {
+      title: string;
+      done: string;
+      signedIn: string;
+      invite: string;
+      agree: string;
+      agreeNote: string;
+    };
+    deleteAccount: string;
+    deleteNote: string;
     relations: Record<Relation, string>;
     statuses: Record<FamilyLink["status"], string>;
     remove: string;
@@ -122,7 +138,6 @@ export type Messages = {
     copied: string;
     copyFailed: string;
     tooManyLinks: string;
-    alerts: string;
     noAlerts: string;
     otherScam: string;
     limits: string;

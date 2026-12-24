@@ -36,7 +36,6 @@ export function InviteMaker({ t, onCreated }: Props) {
 
   return (
     <div className="space-y-3">
-      <p className="font-bold">{f.addParent}</p>
       <div className="flex flex-wrap gap-2">
         {relations.map((relation) => (
           <button

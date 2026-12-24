@@ -24,6 +24,12 @@ export function PageShell({ t, language, isWide = false, children }: Props) {
       </main>
       <footer className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t border-teal-950/15 px-4 py-5 text-base lg:px-0">
         <p className="max-w-prose text-slate-700">{t.notice}</p>
+        <Link
+          href="/privacy"
+          className="flex min-h-11 items-center font-bold text-teal-900 underline underline-offset-4 sm:ml-auto"
+        >
+          {t.privacyPage.title}
+        </Link>
         {!isHelpPage && (
           <Link
             href="/help"

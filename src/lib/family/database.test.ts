@@ -13,7 +13,9 @@ const supabaseBasics = `
   grant usage on schema auth, public to anon, authenticated;
   alter default privileges in schema public grant all on tables to anon, authenticated;
 `;
-const sql = readFileSync("supabase/family_alerts.sql", "utf8");
+const sql = ["family_alerts", "delete_account"].map((name) =>
+  readFileSync(`supabase/${name}.sql`, "utf8"),
+);
 
 const ravi = "00000000-0000-4000-8000-000000000001";
 const sita = "00000000-0000-4000-8000-000000000002";
@@ -25,7 +27,7 @@ let db: PGlite;
 beforeAll(async () => {
   db = new PGlite();
   await db.exec(supabaseBasics);
-  await db.exec(sql);
+  for (const file of sql) await db.exec(file);
 }, 60_000);
 
 beforeEach(async () => {
@@ -147,6 +149,19 @@ test("the database accepts every scam type the app has", async () => {
   for (const type of Object.keys(messages.en.scamTypes)) {
     expect(await call(null, "record_alert", device, "scam", type)).toBe(1);
   }
+});
+
+test("deleting an account removes only that person's data", async () => {
+  const device = await join(ravi);
+  await join(sita, device);
+  await call(null, "record_alert", device, "scam", null);
+  await as(ravi, "select delete_account()");
+
+  expect((await db.query("select email from auth.users")).rows).toEqual([{ email: "sita@example.com" }]);
+  expect(await as(sita, "select id from alerts")).toHaveLength(1);
+  expect((await db.query("select id from alerts")).rows).toHaveLength(1);
+  expect(await call(null, "record_alert", device, "scam", null)).toBe(1);
+  await expect(as(null, "select delete_account()")).rejects.toThrow(/permission denied/);
 });
 
 test("one person can't make endless invites", async () => {

@@ -81,6 +81,52 @@ export const en: Messages = {
     error: "This picture couldn't be read. Try another screenshot, or type the message.",
     remove: "Remove screenshot",
   },
+  privacyPage: {
+    title: "Your privacy",
+    intro: "Here is what happens to your information, in plain words.",
+    openFamily: "Open Family alerts",
+    topics: {
+      messages: {
+        title: "Messages you check",
+        points: [
+          "We use your message to give you an answer. We don't save it.",
+          "We may also send it to Google's AI. We hide phone numbers, codes and account numbers first, but not names.",
+          "Google may keep what it receives, use it to improve its products, and let people review it.",
+          "So please remove names and private details before you check a message.",
+        ],
+      },
+      screenshots: {
+        title: "Screenshots",
+        points: [
+          "Your picture is read on your own device. It is never sent to us.",
+          "Only the text is sent, after you press Check.",
+        ],
+      },
+      family: {
+        title: "Family alerts",
+        points: [
+          "For the son or daughter, we save an email address.",
+          "For the parent, we save \"Mother\", \"Father\" or \"Someone else\", and when they agreed.",
+          "For each alert, we save the result, the type of scam and the time. We never save the message.",
+          "This is kept with a company called Supabase, which runs our database.",
+        ],
+      },
+      device: {
+        title: "Kept on your device",
+        points: [
+          "Your language and the family phone number you save. We never receive the number.",
+          "Small files called cookies. They remember that you signed in or agreed to share alerts.",
+        ],
+      },
+      deleting: {
+        title: "Stopping and deleting",
+        points: [
+          "Parents can stop sharing at any time. Their alerts are deleted at once.",
+          "Sons and daughters can remove a parent, or delete their whole account.",
+        ],
+      },
+    },
+  },
   familyAlert: {
     sent: "We added an alert to your family's page, without your message. They may not see it soon, so call them if you need help now.",
     failed: "We couldn't tell your family about this. Please call them yourself.",
@@ -110,9 +156,17 @@ export const en: Messages = {
     emailNotAllowed: "This email can't be used while the app is being tested.",
     signOut: "Sign out",
     signedInAs: "Signed in as",
-    parents: "Your parents",
-    noParents: "Nobody yet. Choose who to invite.",
-    addParent: "Invite someone:",
+    addParent: "Invite someone else",
+    setup: {
+      title: "Set up in 3 steps",
+      done: "Done",
+      signedIn: "Sign in",
+      invite: "Who do you want to protect?",
+      agree: "They open the link and agree",
+      agreeNote: "Call them and help them press \"Yes, I agree\". This page updates by itself.",
+    },
+    deleteAccount: "Delete my account",
+    deleteNote: "Delete your account, everyone you invited and all their alerts? You can't undo this.",
     relations: { mother: "Mother", father: "Father", other: "Someone else" },
     statuses: {
       waiting: "Waiting for them to agree",
@@ -131,7 +185,6 @@ export const en: Messages = {
     copied: "Copied",
     copyFailed: "Couldn't copy. Select the link above and copy it.",
     tooManyLinks: "You already have 10 people or invites. Remove one first.",
-    alerts: "Alerts",
     noAlerts: "No alerts yet. You'll see one here when a message they check looks risky.",
     otherScam: "Not a known type",
     limits: "No alert doesn't mean all is well. You only see messages they check in SafeSaathi. If they change phones or clear their browser, send a new invite.",

@@ -9,6 +9,7 @@ import { cardStyle, plainButton } from "@/components/ui/styles";
 import { messages } from "@/i18n";
 import { useLanguage } from "@/i18n/useLanguage";
 import {
+  deleteAccount,
   FamilyApiError,
   getFamily,
   getSharing,
@@ -129,6 +130,17 @@ export function FamilyScreen({ linkFailed }: { linkFailed: boolean }) {
               {f.signOut}
             </button>
           </div>
+          <section className="border-t border-teal-950/15 pt-4">
+            <ConfirmButton
+              t={t}
+              label={f.deleteAccount}
+              question={f.deleteNote}
+              onConfirm={async () => {
+                await deleteAccount();
+                await load();
+              }}
+            />
+          </section>
         </>
       )}
     </PageShell>

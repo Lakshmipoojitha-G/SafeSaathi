@@ -19,6 +19,7 @@ async function request<T>(path: string, method = "GET", body?: object): Promise<
 export const getFamily = () => request<FamilyView>("");
 export const sendSignInLink = (email: string) => request("/sign-in", "POST", { email });
 export const signOut = () => request("/sign-out", "POST");
+export const deleteAccount = () => request("/account", "DELETE");
 export const createInvite = (relation: Relation) =>
   request<{ secret: string }>("/invites", "POST", { relation });
 export const removeLink = (id: string) => request(`/links/${id}`, "DELETE");

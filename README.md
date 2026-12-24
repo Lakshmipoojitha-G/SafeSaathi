@@ -30,7 +30,8 @@ Open the address shown in the terminal.
 | `src/lib/checker` | Decides the verdict |
 | `src/components/family` | Family alerts and invite pages |
 | `src/app/api/family` | API for sign-in, invites and alerts |
-| `supabase/family_alerts.sql` | Database tables and access rules |
+| `src/components/privacy` | Privacy page. Update it when what we store changes |
+| `supabase` | Database tables, access rules and account deletion |
 | `src/i18n` | All wording and example messages, one file per language |
 
 ## How a message is checked
@@ -55,7 +56,7 @@ Only the result, scam type and time are stored with each alert. Row Level Securi
 
 To turn it on:
 
-1. Create a free [Supabase](https://supabase.com) project. In **SQL Editor**, run `supabase/family_alerts.sql` once.
+1. Create a free [Supabase](https://supabase.com) project. In **SQL Editor**, run `supabase/family_alerts.sql` once, then `supabase/delete_account.sql` once.
 2. In **Authentication > URL Configuration**, add `http://localhost:3000/auth/callback` to the redirect URLs. Use the port your app runs on.
 3. Copy the project URL and publishable key into `.env.local` and restart.
 
