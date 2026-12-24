@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-noto-telugu), sans-serif;
+}
+
+body {
+  background: #d8dbd9;
+  font-family: var(--font-sans);
+}
