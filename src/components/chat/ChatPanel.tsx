@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { House, Package, Phone, SendHorizontal, Siren } from "lucide-react";
+import { House, ImagePlus, Package, Phone, SendHorizontal, Siren } from "lucide-react";
 import type { Language } from "@/i18n";
 import type { Messages, SampleId } from "@/i18n/types";
 import { requestCheck } from "@/services/checkApi";
 import { MAX_MESSAGE_LENGTH, type CheckResult } from "@/types/check";
+import { ScreenshotPreview } from "./ScreenshotPreview";
+import { useScreenshot } from "./useScreenshot";
 import { VerdictCard } from "./VerdictCard";
 
 type NewMessage =
@@ -29,6 +31,14 @@ export function ChatPanel({ t, language, banner }: Props) {
   const [isChecking, setIsChecking] = useState(false);
   const scrollRef = useRef<HTMLElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const screenshot = useScreenshot((text) =>
+    // Keeps anything already typed.
+    setDraft((current) =>
+      [current.trim(), text].filter(Boolean).join("\n").slice(0, MAX_MESSAGE_LENGTH),
+    ),
+  );
+  const isReading = screenshot.state.status === "reading";
 
   useEffect(() => {
     // Show the top of the newest message, so a long reply never hides its verdict.
@@ -61,8 +71,9 @@ export function ChatPanel({ t, language, banner }: Props) {
   }
 
   function sendDraft() {
-    if (!draft.trim() || isChecking) return;
+    if (!draft.trim() || isChecking || isReading) return;
     setDraft("");
+    screenshot.clear();
     void send(draft);
   }
 
@@ -128,6 +139,7 @@ export function ChatPanel({ t, language, banner }: Props) {
       </main>
 
       <footer className="border-t border-teal-950/10 px-4 pt-3 pb-3 lg:px-6 lg:pb-5">
+        <ScreenshotPreview state={screenshot.state} t={t} onClose={screenshot.clear} />
         <form
           className="flex items-end gap-2"
           onSubmit={(event) => {
@@ -138,28 +150,57 @@ export function ChatPanel({ t, language, banner }: Props) {
           <textarea
             aria-label={t.inputLabel}
             placeholder={t.inputPlaceholder}
-            rows={2}
+            rows={screenshot.state.status === "ready" ? 5 : 2}
             maxLength={MAX_MESSAGE_LENGTH}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
+            onPaste={(event) => {
+              const image = [...event.clipboardData.files].find((file) =>
+                file.type.startsWith("image/"),
+              );
+              if (!image) return;
+              event.preventDefault();
+              void screenshot.read(image);
+            }}
             className="min-w-0 flex-1 resize-none rounded-2xl border border-slate-400 bg-white px-4 py-2 placeholder:text-slate-500"
           />
           <button
             type="submit"
-            disabled={isChecking || !draft.trim()}
+            disabled={isChecking || isReading || !draft.trim()}
             className="flex min-h-12 cursor-pointer items-center gap-2 rounded-2xl bg-teal-900 px-5 font-bold text-white transition hover:bg-teal-800 active:scale-95 disabled:cursor-default disabled:bg-slate-200 disabled:text-slate-600"
           >
             {t.send}
             <SendHorizontal aria-hidden className="size-5" />
           </button>
         </form>
-        <a
-          href="tel:1930"
-          className="mx-auto mt-2 flex min-h-11 w-fit items-center gap-2 text-base font-bold text-red-800 underline underline-offset-4"
-        >
-          <Phone aria-hidden className="size-5" />
-          {t.helpline}
-        </a>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4">
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = ""; // Lets the same file be chosen again.
+              if (file) void screenshot.read(file);
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            className="flex min-h-11 cursor-pointer items-center gap-2 text-base font-bold text-teal-900 underline underline-offset-4"
+          >
+            <ImagePlus aria-hidden className="size-5" />
+            {t.screenshot.add}
+          </button>
+          <a
+            href="tel:1930"
+            className="flex min-h-11 items-center gap-2 text-base font-bold text-red-800 underline underline-offset-4"
+          >
+            <Phone aria-hidden className="size-5" />
+            {t.helpline}
+          </a>
+        </div>
       </footer>
     </div>
   );

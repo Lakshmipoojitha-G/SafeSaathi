@@ -23,6 +23,17 @@ export type Messages = {
   aiNote: string;
   aiUnavailable: string;
   privacy: string;
+  screenshot: {
+    add: string;
+    alt: string;
+    reading: string;
+    privacy: string;
+    ready: string;
+    unclear: string;
+    noText: string;
+    error: string;
+    remove: string;
+  };
   verdicts: Record<Verdict, string>;
   scamTypes: Record<ScamType, string>;
   reasons: Record<ReasonId, string>;

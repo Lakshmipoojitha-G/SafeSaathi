@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# screenshot reader, copied from node_modules by scripts/copy-ocr-files.mjs
+/public/ocr/
