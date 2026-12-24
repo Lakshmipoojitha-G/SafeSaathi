@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { Problem } from "@/components/ui/Problem";
+import { mainButton, plainButton } from "@/components/ui/styles";
 import type { Messages } from "@/i18n/types";
-import { mainButton, plainButton, Problem } from "./FamilyShell";
 
 type Props = {
   t: Messages;

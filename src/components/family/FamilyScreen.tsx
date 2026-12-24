@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { PageShell } from "@/components/layout/PageShell";
+import { Problem } from "@/components/ui/Problem";
+import { cardStyle, plainButton } from "@/components/ui/styles";
 import { messages } from "@/i18n";
 import { useLanguage } from "@/i18n/useLanguage";
 import {
@@ -15,7 +18,6 @@ import {
 import type { FamilyView, Sharing } from "@/types/family";
 import { ConfirmButton } from "./ConfirmButton";
 import { FamilyDashboard } from "./FamilyDashboard";
-import { cardStyle, FamilyShell, plainButton, Problem } from "./FamilyShell";
 import { SignInForm } from "./SignInForm";
 
 const REFRESH_EVERY = 30_000;
@@ -57,9 +59,9 @@ export function FamilyScreen({ linkFailed }: { linkFailed: boolean }) {
   const { view, sharing } = loaded ?? {};
 
   return (
-    <FamilyShell t={t} language={language}>
+    <PageShell t={t} language={language}>
       <Link
-        href="/"
+        href="/check"
         className="flex min-h-11 w-fit items-center gap-2 text-base font-bold text-teal-900 underline underline-offset-4"
       >
         <ArrowLeft aria-hidden className="size-5" />
@@ -129,6 +131,6 @@ export function FamilyScreen({ linkFailed }: { linkFailed: boolean }) {
           </div>
         </>
       )}
-    </FamilyShell>
+    </PageShell>
   );
 }

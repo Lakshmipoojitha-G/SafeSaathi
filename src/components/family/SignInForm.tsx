@@ -2,9 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import { Mail } from "lucide-react";
+import { Problem } from "@/components/ui/Problem";
+import { cardStyle, mainButton } from "@/components/ui/styles";
 import type { Messages } from "@/i18n/types";
 import { FamilyApiError, sendSignInLink } from "@/services/familyApi";
-import { cardStyle, mainButton, Problem } from "./FamilyShell";
 
 type Props = { t: Messages; linkFailed: boolean };
 

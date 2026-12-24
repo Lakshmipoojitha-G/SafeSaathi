@@ -5,25 +5,70 @@ export type SampleId = "police" | "parcel" | "family";
 
 /** Every language must supply all of these; TypeScript reports any that are missing. */
 export type Messages = {
-  headline: string;
-  intro: string;
-  steps: [string, string, string];
   languageLabel: string;
   notice: string;
-  greeting: string;
   trySample: string;
   inputLabel: string;
-  inputPlaceholder: string;
   send: string;
   checking: string;
   notChecked: string;
   error: string;
-  helpline: string;
   whatToDo: string;
   why: string;
   aiNote: string;
   aiUnavailable: string;
   privacy: string;
+  paidLink: string;
+  welcome: {
+    title: string;
+    intro: string;
+    checkButton: string;
+    familyButton: string;
+    example: string;
+    paidNote: string;
+    familyTitle: string;
+    familySteps: [string, string, string];
+    familyPrivacy: string;
+    scamsTitle: string;
+    scamsNote: string;
+  };
+  check: {
+    title: string;
+    paste: string;
+    placeholder: string;
+    pasteBlocked: string;
+    nothingCopied: string;
+    noSecrets: string;
+    privacyTitle: string;
+    yourMessage: string;
+    again: string;
+  };
+  callFamily: {
+    call: string;
+    setUp: string;
+    label: string;
+    staysHere: string;
+    badNumber: string;
+    save: string;
+    cancel: string;
+    change: string;
+  };
+  paid: {
+    title: string;
+    intro: string;
+    call1930: string;
+    call1930Button: string;
+    call1930Note: string;
+    callBank: string;
+    callBankNote: string;
+    secure: string;
+    secureNote: string;
+    report: string;
+    reportNote: string;
+    secondScam: string;
+    secondScamNote: string;
+    notAlone: string;
+  };
   screenshot: {
     add: string;
     alt: string;

@@ -2,7 +2,7 @@
 
 A scam message checker for parents, in English, Telugu and Hindi. Paste a suspicious message and get a plain answer: scam, suspicious, or no scam signs found, with the reasons and what to do next.
 
-**Status: step 5 of 6.** Messages are checked by hand-written rules, with an optional second look by AI. Both can miss scams or flag honest messages, so treat a result as advice, not proof.
+**Status: step 6 of 7.** Messages are checked by hand-written rules, with an optional second look by AI. Both can miss scams or flag honest messages, so treat a result as advice, not proof.
 
 ## Run it
 
@@ -21,8 +21,10 @@ Open the address shown in the terminal.
 
 | Folder | Purpose |
 |---|---|
-| `src/components/home` | Page layout, language switch and illustration |
-| `src/components/chat` | Chat screen |
+| `src/components/welcome` | Welcome page |
+| `src/components/check` | Page to check a message, and its answer |
+| `src/components/help` | What to do after paying a scammer |
+| `src/components/layout`, `ui` | Header, footer and shared parts |
 | `src/services` | Calls from the screen to the API |
 | `src/app/api/check` | API that receives a message |
 | `src/lib/checker` | Decides the verdict |
@@ -61,9 +63,10 @@ Supabase's built-in email sends only to members of your Supabase organization, a
 
 ## Roadmap
 
-1. Chat screen with sample replies
+1. First screen with sample replies
 2. Scam rules with tests
 3. AI explanations and second check (AI never lowers a warning)
 4. Screenshot reading
 5. Family alerts with the parent's consent
-6. Hosting and a WhatsApp trial
+6. New design, hosting and phone notifications
+7. A WhatsApp trial

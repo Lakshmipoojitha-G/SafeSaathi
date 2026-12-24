@@ -3,10 +3,13 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, X } from "lucide-react";
+import { CallFamily } from "@/components/ui/CallFamily";
+import { PageShell } from "@/components/layout/PageShell";
+import { Problem } from "@/components/ui/Problem";
+import { cardStyle, mainButton, plainButton } from "@/components/ui/styles";
 import { messages } from "@/i18n";
 import { useLanguage } from "@/i18n/useLanguage";
 import { acceptInvite, FamilyApiError, getInviteSender } from "@/services/familyApi";
-import { cardStyle, FamilyShell, mainButton, plainButton, Problem } from "./FamilyShell";
 
 type State =
   | { step: "loading" | "bad_invite" | "not_configured" | "failed" | "done" }
@@ -61,7 +64,7 @@ export function JoinScreen() {
 
   return (
     // The key makes the header look again once alerts are on.
-    <FamilyShell key={state.step === "done" ? "done" : "start"} t={t} language={language}>
+    <PageShell key={state.step === "done" ? "done" : "start"} t={t} language={language}>
       <section className={`${cardStyle} space-y-4`}>
         <h1 className="font-display text-3xl leading-tight font-bold text-teal-950">
           {state.step === "done" ? t.family.alertsOn : t.join.title}
@@ -106,7 +109,7 @@ export function JoinScreen() {
               <button type="button" className={mainButton} disabled={isJoining} onClick={agree}>
                 {t.join.agree}
               </button>
-              <Link href="/" className={plainButton}>
+              <Link href="/check" className={plainButton}>
                 {t.join.decline}
               </Link>
             </div>
@@ -117,12 +120,16 @@ export function JoinScreen() {
           <>
             <p role="status">{t.join.done}</p>
             <p>{t.join.stopAnytime}</p>
-            <Link href="/" className={`${mainButton} w-fit`}>
+            <div className="space-y-2 rounded-2xl bg-teal-50 p-4">
+              <p>{t.callFamily.setUp}</p>
+              <CallFamily t={t} />
+            </div>
+            <Link href="/check" className={`${mainButton} w-fit`}>
               {t.join.startChecking}
             </Link>
           </>
         )}
       </section>
-    </FamilyShell>
+    </PageShell>
   );
 }

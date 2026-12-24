@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { Copy, MessageCircle, UserPlus } from "lucide-react";
+import { Problem } from "@/components/ui/Problem";
+import { mainButton, plainButton } from "@/components/ui/styles";
 import type { Messages } from "@/i18n/types";
 import { createInvite, FamilyApiError } from "@/services/familyApi";
 import { relations, type Relation } from "@/types/family";
-import { mainButton, plainButton, Problem } from "./FamilyShell";
 
 type Props = { t: Messages; onCreated: () => void };
 

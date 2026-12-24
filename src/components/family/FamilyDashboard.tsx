@@ -1,12 +1,12 @@
 "use client";
 
 import { OctagonX, TriangleAlert } from "lucide-react";
+import { cardStyle } from "@/components/ui/styles";
 import type { Language } from "@/i18n";
 import type { Messages } from "@/i18n/types";
 import { removeLink } from "@/services/familyApi";
 import type { FamilyLink, FamilyView } from "@/types/family";
 import { ConfirmButton } from "./ConfirmButton";
-import { cardStyle } from "./FamilyShell";
 import { InviteMaker } from "./InviteMaker";
 
 const statusStyles: Record<FamilyLink["status"], string> = {
