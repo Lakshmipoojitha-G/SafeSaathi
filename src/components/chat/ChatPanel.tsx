@@ -26,11 +26,16 @@ export function ChatPanel({ t, banner }: Props) {
   const [chat, setChat] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [isChecking, setIsChecking] = useState(false);
+  const scrollRef = useRef<HTMLElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // Show the top of the newest message, so a long reply never hides its verdict.
-    logRef.current?.lastElementChild?.scrollIntoView({ block: "start" });
+    // offsetTop ignores the entry animation, which would throw off the position.
+    const newest = logRef.current?.lastElementChild;
+    if (newest instanceof HTMLElement) {
+      scrollRef.current?.scrollTo({ top: newest.offsetTop - 12 });
+    }
   }, [chat, isChecking]);
 
   function addMessage(message: NewMessage) {
@@ -66,7 +71,10 @@ export function ChatPanel({ t, banner }: Props) {
         {t.demoNotice}
       </p>
 
-      <main className="flex-1 space-y-4 overflow-y-auto px-4 py-4 lg:px-6">
+      <main
+        ref={scrollRef}
+        className="relative flex-1 space-y-4 overflow-y-auto px-4 py-4 lg:px-6"
+      >
         {banner}
         <BotBubble>{t.greeting}</BotBubble>
 
@@ -92,7 +100,7 @@ export function ChatPanel({ t, banner }: Props) {
           ref={logRef}
           role="log"
           aria-live="polite"
-          className="space-y-3 *:scroll-mt-6"
+          className="space-y-3"
         >
           {chat.map((message) => (
             <MessageRow key={message.id} message={message} t={t} />
